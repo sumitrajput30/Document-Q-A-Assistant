@@ -1,0 +1,19 @@
+services:
+  documentqaassistantrag:
+    image: documentqaassistantrag
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    ports:
+      - 8000:10000
+    env_file:
+      - ./backend/.env
+    environment:
+      CHROMA_PERSIST_DIRECTORY: /var/data/chroma_db
+      METADATA_DATABASE_PATH: /var/data/document_metadata.sqlite3
+      ANONYMIZED_TELEMETRY: "False"
+    volumes:
+      - document_data:/var/data
+
+volumes:
+  document_data:

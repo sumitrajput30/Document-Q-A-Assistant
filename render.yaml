@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: document-qa-assistant
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    disk:
+      name: document-qa-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CHROMA_PERSIST_DIRECTORY
+        value: /var/data/chroma_db
+      - key: METADATA_DATABASE_PATH
+        value: /var/data/document_metadata.sqlite3
+      - key: ANONYMIZED_TELEMETRY
+        value: "False"
