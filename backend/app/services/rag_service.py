@@ -67,6 +67,29 @@ class RAGService:
         } for doc, _ in matches]
         return response.content, sources
 
+    def stream_answer(self, question: str, document_ids: list[str] | None = None):
+        matches = self.vector_store.search(question, document_ids)
+        sources = [{
+            "document_id": doc.metadata["document_id"],
+            "filename": doc.metadata["filename"],
+            "page": doc.metadata.get("page"),
+            "excerpt": doc.page_content[:240],
+        } for doc, _ in matches]
+        yield {"type": "sources", "sources": sources}
+        if not matches:
+            yield {"type": "token", "content": "I couldn't find relevant information in the uploaded documents."}
+            return
+
+        context = "\n\n---\n\n".join(doc.page_content for doc, _ in matches)
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", "You answer questions using only the supplied document context. "
+             "If the answer is not present, say so clearly. Do not invent facts.\n\nContext:\n{context}"),
+            ("human", "{question}"),
+        ])
+        for chunk in (prompt | self.llm).stream({"context": context, "question": question}):
+            if isinstance(chunk.content, str) and chunk.content:
+                yield {"type": "token", "content": chunk.content}
+
 
 @lru_cache(maxsize=1)
 def get_rag_service() -> RAGService:

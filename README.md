@@ -47,8 +47,8 @@ See `.env.example` for supported settings. Important values include:
 - `MAX_UPLOAD_SIZE_MB`, `ALLOWED_FILE_TYPES`, `CHUNK_SIZE`, `CHUNK_OVERLAP`, and `RETRIEVER_TOP_K`
 - `FRONTEND_URL` and comma-separated `ALLOWED_ORIGINS` for cross-origin local or custom deployments
 
-The API exposes `GET /health`, `POST /api/documents/upload`, `GET /api/documents`, `DELETE /api/documents/{id}`, `POST /api/chat/ask`, and `GET /api/chat/history`.
+The API exposes `GET /health`, `POST /api/documents/upload`, `GET /api/documents`, `DELETE /api/documents/{id}`, `POST /api/chat/ask`, `GET /api/chat/conversations`, `GET /api/chat/conversations/{id}`, `DELETE /api/chat/conversations/{id}`, and `GET /api/chat/history`.
 
 ## Deployment scope
 
-This is a single shared workspace and does not include user accounts or access control. Anyone who can reach the public service can use its document and chat endpoints. Add authentication before uploading confidential documents or opening the service to an untrusted audience. Chat history remains in memory and is cleared on restart; document metadata and vector data persist on the Render disk.
+This is a single shared workspace and does not include user accounts or access control. Anyone who can reach the public service can use its document and chat endpoints. Add authentication before uploading confidential documents or opening the service to an untrusted audience. Conversations, document metadata, and vector data persist on the Render disk. Chat history uses the same SQLite database configured by `METADATA_DATABASE_PATH`.
